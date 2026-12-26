@@ -298,6 +298,14 @@ def test_the_headway_minutes_hardly_matter_but_the_order_does():
     readme_has(f"höchstens {up(free_dev)} Prozentpunkte vom Anteil ohne Zugfolge")
 
 
+def test_fixed_against_free_order_range_is_stated_for_h_2():
+    """„Fest gegen frei … bei h = 2 min 9 bis 26 Prozentpunkte“: die Spanne gilt für h = 2 (bei h = 10 reicht sie höher)."""
+    cfgs = {(r["mode"], r["k"], r["W"]) for r in R["e4"]}
+    gaps = {h: [100 * (sum(rec("e4", mode=m, k=k, W=w, h=h)["frei"]) - sum(rec("e4", mode=m, k=k, W=w, h=h)["fest"])) / 240 for m, k, w in cfgs] for h in (2, 10)}
+    assert max(gaps[10]) > max(gaps[2])
+    readme_has(f"bei *h* = 2 min {round(min(gaps[2]))} bis {round(max(gaps[2]))} Prozentpunkte auseinander")
+
+
 def test_the_periodic_plan_loses_nothing_the_once_plan_has():
     """Satz: einmalig möglich => periodisch möglich; 0 Verletzungen in allen Zellen, und es gibt Netze, die nur periodisch möglich sind."""
     assert all(r["einmalig_nicht_periodisch"] == 0 and r["periodisch_unbekannt"] == 0 for r in R["e5_pa"])

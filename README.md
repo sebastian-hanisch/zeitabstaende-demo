@@ -15,6 +15,8 @@ Mindestabstände (Fahrzeit, Halt, Mindest-Umsteigezeit) lassen sich durch Nach-h
 
 Ereignisse sind Abfahrt und Ankunft je Halt und Richtung (20 Ereignisse je Linie bei 6 Halten). Ein Bogen $(u, v)$ trägt ein Fenster $l \le x_v - x_u \le h$ in ganzen Minuten: Fahrzeit $[r, r + \text{Reserve}]$, Halt $[1, \text{längste Haltezeit}]$, Wende $[4, 4 + \text{Höchstwende}]$, Anschluss $[\text{Mindest-Umsteigezeit}, \text{Mindest-Umsteigezeit} + \text{Höchstwartezeit}]$ (die Höchstwartezeit *W* ist also über der Mindest-Umsteigezeit gemessen, nicht ab der Ankunft), Zugfolge $[h, \infty)$ mit **fester** Reihenfolge nach Liniennummer. Der Bedingungsgraph hat die Kanten $u \to v$ mit Gewicht $+l$ und $v \to u$ mit Gewicht $-h$; ein Plan ist genau dann möglich, wenn er keinen Kreis positiver Länge hat. Sonst sind früheste Lage (längster Weg ab der Quelle) und späteste Lage (Rückwärtslauf vom frühesten Gesamtende) die Grenzen jedes Ereignisses, der Unterschied ist der Spielraum, Spielraum 0 heißt kritisch. Formeln im 📐-Expander der App.
 
+Der Machbarkeitssatz ist bekannt: Dechter, Meiri und Pearl, „Temporal constraint networks“, Artificial Intelligence 49 (1991) 61–95 (gelesen als UCLA-Nachdruck R-113-L), Theorem 3.1: Ein solches System ist genau dann lösbar, wenn sein Distanzgraph keinen negativen Kreis hat; die Arbeit schreibt den Satz Shostak, Liao/Wong und Leiserson/Saxe zu (diese drei sind nicht selbst gelesen). Die Demo rechnet mit umgekehrtem Vorzeichen (längste Wege, Kreis positiver Länge). Korollar 3.2 der Arbeit liefert zu einem Bezugszeitpunkt die früheste und die späteste Lage jedes Ereignisses aus kürzesten Wegen.
+
 ## Methodik
 
 - **Entscheidung:** Bellman-Ford für längste Wege (`zab_graph.py`), in zwei Fassungen: Python mit Zeuge (der Kreis als geschlossener Kantenzug) und numpy, rundenweise, für die Messreihen.
@@ -59,7 +61,7 @@ Ohne Höchstwartezeit (erste und dritte Zeile) sind alle unmöglichen Pläne (10
 
 ### Experiment 4: Zugfolge – Zahl oder Reihenfolge?
 
-Mit der Mindestzugfolge *h* bei **fester** Reihenfolge (kleinere Liniennummer zuerst, Planungsannahme) bricht der Anteil schon bei *h* = 2 min ein; ob *h* 2, 4 oder 10 min beträgt, ändert bei fester Reihenfolge den Anteil höchstens 3,4 Prozentpunkte, der kleinste Einbruch von *h* = 0 auf *h* = 2 beträgt mindestens 8,7 Prozentpunkte (5 Anschlusslisten, 6 Linien, vier Blöcke zu je 60 Netzen). Bei **freier** Reihenfolge (Entweder-oder je Abschnittspaar, CP-SAT, im Mittel 16,8 Abschnittspaare je Netz) liegt der Anteil höchstens 0,9 Prozentpunkte vom Anteil ohne Zugfolge. Für „alle“, *k* = 4, Höchstwartezeit unbegrenzt: 55,0 % ohne Zugfolge, 35,0 % bei fester Reihenfolge, 55,0 % bei freier. Die freie Reihenfolge war in 15 von 15 Zellen mit Zugfolge mindestens so gut wie die feste, in 15 besser (das ist erwartet: eine feste Wahl ist eine der freien). Entscheidend ist in diesen Messungen die **Reihenfolge** (fest gegen frei: 9 bis 26 Punkte je nach Anschlussliste), die Minutenzahl *h* = 2 bis 10 min ändert den Anteil um höchstens etwa 3 Punkte; die Reihenfolge zu wählen ist ein Job-Shop-Problem (`job-shop-demo`), deshalb bleibt die Zugfolge im Hauptplan ein Tab mit fester Reihenfolge, ausdrücklich so beschriftet.
+Mit der Mindestzugfolge *h* bei **fester** Reihenfolge (kleinere Liniennummer zuerst, Planungsannahme) bricht der Anteil schon bei *h* = 2 min ein; ob *h* 2, 4 oder 10 min beträgt, ändert bei fester Reihenfolge den Anteil höchstens 3,4 Prozentpunkte, der kleinste Einbruch von *h* = 0 auf *h* = 2 beträgt mindestens 8,7 Prozentpunkte (5 Anschlusslisten, 6 Linien, vier Blöcke zu je 60 Netzen). Bei **freier** Reihenfolge (Entweder-oder je Abschnittspaar, CP-SAT, im Mittel 16,8 Abschnittspaare je Netz) liegt der Anteil höchstens 0,9 Prozentpunkte vom Anteil ohne Zugfolge. Für „alle“, *k* = 4, Höchstwartezeit unbegrenzt: 55,0 % ohne Zugfolge, 35,0 % bei fester Reihenfolge, 55,0 % bei freier. Die freie Reihenfolge war in 15 von 15 Zellen mit Zugfolge mindestens so gut wie die feste, in 15 besser (das ist erwartet: eine feste Wahl ist eine der freien). In diesen Messungen ändert die **Reihenfolge** mehr als die Minutenzahl: Fest gegen frei liegen bei *h* = 2 min 9 bis 26 Prozentpunkte auseinander (je nach Anschlussliste), während die Minutenzahl (*h* = 2 bis 10 min) den Anteil bei fester Reihenfolge um höchstens 3,4 Prozentpunkte ändert; die Reihenfolge zu wählen ist ein Job-Shop-Problem (`job-shop-demo`), deshalb bleibt die Zugfolge im Hauptplan ein Tab mit fester Reihenfolge, ausdrücklich so beschriftet.
 
 ### Experiment 5: Zum Takt
 
@@ -91,7 +93,6 @@ Wo das Zeitlimit nicht reichte (20 von 1560 Netzen in der gespeicherten Messung;
 - Ein Umlauf je Linie, ganzzahlige Minuten, keine Verspätungen, kein Fahrzeugumlauf über mehrere Linien.
 - Negative Befunde stehen oben: kein scharfer Phasenübergang; Fahrzeitreserve, Haltezeit und Mindest-Umsteigezeit ohne Wirkung bei „alle“ ohne Höchstwartezeit; die Minutenzahl der Zugfolge ohne große Wirkung.
 - Der Takt rettet nicht jeden Plan (Experiment 5).
-- Die Literatur zu Distanzgraphen und Temporal Constraint Networks ist **nicht** im Volltext gelesen und wird hier nicht zitiert.
 - Die Live-Rechnungen mit CP-SAT haben ein Zeitlimit von 10 s und melden „nicht bewiesen“, wenn es nicht reicht; die Rechenzeit hängt vom Rechner ab und steht nirgends als feste Zahl.
 
 ## Verifikation
@@ -104,7 +105,7 @@ Wo das Zeitlimit nicht reichte (20 von 1560 Netzen in der gespeicherten Messung;
 - **Presets:** Jedes Preset wird durchlaufen: Verdikt und die Aussage seines Hilfetextes (z. B. „unmöglich, der Kreis enthält keinen Höchstabstand“) sind getestet (`tests/test_claims.py`, `tests/test_app.py`). Die Seeds fand `tools/preset_search.py`.
 - **Oberfläche:** AppTest-Rauchtest (jeder Button, jeder Regler an der ersten und letzten Stufe, größtes Netz mit allen Anschlüssen, jeder ▶️-Knopf einzeln), Footer, Layout (Schnellstart oben in der Seitenleiste, fester Kopf, aktives Preset hervorgehoben, jede Regleränderung hebt die Markierung auf), Laufzeit-Importe, PDF-Bericht, Diagramme.
 - **Generator-Kopie:** `tests/test_network.py` prüft SplitMix64-Referenzwerte, eingefrorene Referenzlinien des Originals und, wenn der Geschwisterordner `taktfahrplan-demo` da ist, Gleichheit der erzeugten Netze mit dem Original.
-- **Testzahl:** 238 Tests (`pytest --collect-only -q tests`).
+- **Testzahl:** 239 Tests (`pytest --collect-only -q tests`).
 
 ## Dateistruktur
 
